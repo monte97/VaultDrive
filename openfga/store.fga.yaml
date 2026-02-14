@@ -1,0 +1,202 @@
+name: VaultDrive Authorization Model Tests
+model_file: ./model.fga
+
+tuples:
+  # --- Org memberships ---
+  - user: user:alice
+    relation: member
+    object: org:org-acme
+
+  - user: user:admin
+    relation: admin
+    object: org:org-acme
+
+  - user: user:charlie
+    relation: admin
+    object: org:org-beta
+
+  - user: user:charlie
+    relation: member
+    object: org:org-beta
+
+  # --- Folder structure for org-acme ---
+  - user: org:org-acme
+    relation: org
+    object: folder:root-folder
+
+  - user: user:alice
+    relation: owner
+    object: folder:root-folder
+
+  - user: org:org-acme
+    relation: org
+    object: folder:subfolder
+
+  - user: folder:root-folder
+    relation: parent
+    object: folder:subfolder
+
+  # --- Documents in org-acme ---
+  - user: org:org-acme
+    relation: org
+    object: document:doc-in-root
+
+  - user: user:alice
+    relation: owner
+    object: document:doc-in-root
+
+  - user: folder:root-folder
+    relation: parent
+    object: document:doc-in-root
+
+  - user: org:org-acme
+    relation: org
+    object: document:doc-in-subfolder
+
+  - user: user:alice
+    relation: owner
+    object: document:doc-in-subfolder
+
+  - user: folder:subfolder
+    relation: parent
+    object: document:doc-in-subfolder
+
+  # --- Direct sharing: bob can view a specific document ---
+  - user: user:bob
+    relation: viewer
+    object: document:doc-in-root
+
+  # --- Folder structure for org-beta ---
+  - user: org:org-beta
+    relation: org
+    object: folder:beta-root
+
+  - user: user:charlie
+    relation: owner
+    object: folder:beta-root
+
+  - user: org:org-beta
+    relation: org
+    object: document:beta-doc
+
+  - user: user:charlie
+    relation: owner
+    object: document:beta-doc
+
+  - user: folder:beta-root
+    relation: parent
+    object: document:beta-doc
+
+tests:
+  # ------------------------------------------------------------------
+  # Test 1: Hierarchy base - owner of folder can view documents inside
+  # ------------------------------------------------------------------
+  - name: Folder owner inherits can_view on child documents
+    check:
+      - user: user:alice
+        object: document:doc-in-root
+        assertions:
+          can_view: true
+          can_edit: true
+      - user: user:alice
+        object: folder:root-folder
+        assertions:
+          can_view: true
+          can_edit: true
+
+  # ------------------------------------------------------------------
+  # Test 2: Multi-level inheritance - org admin edits nested docs
+  # ------------------------------------------------------------------
+  - name: Org admin can edit documents in nested subfolders
+    check:
+      - user: user:admin
+        object: folder:root-folder
+        assertions:
+          editor: true
+          can_edit: true
+      - user: user:admin
+        object: folder:subfolder
+        assertions:
+          can_edit: true
+      - user: user:admin
+        object: document:doc-in-subfolder
+        assertions:
+          can_edit: true
+          can_view: true
+
+  # ------------------------------------------------------------------
+  # Test 3: Org isolation - user in org-A cannot see docs in org-B
+  # ------------------------------------------------------------------
+  - name: Org isolation prevents cross-org access
+    check:
+      - user: user:alice
+        object: document:beta-doc
+        assertions:
+          can_view: false
+          can_edit: false
+      - user: user:alice
+        object: folder:beta-root
+        assertions:
+          can_view: false
+          can_edit: false
+      - user: user:charlie
+        object: document:doc-in-root
+        assertions:
+          can_view: false
+          can_edit: false
+
+  # ------------------------------------------------------------------
+  # Test 4: Direct sharing - viewer sees doc without folder access
+  # ------------------------------------------------------------------
+  - name: Direct viewer can see document without folder access
+    check:
+      - user: user:bob
+        object: document:doc-in-root
+        assertions:
+          can_view: true
+          can_edit: false
+      - user: user:bob
+        object: folder:root-folder
+        assertions:
+          can_view: false
+
+  # ------------------------------------------------------------------
+  # Test 5: Org members get viewer on all folders/docs in their org
+  # ------------------------------------------------------------------
+  - name: Org member inherits viewer on org resources
+    check:
+      - user: user:alice
+        object: folder:root-folder
+        assertions:
+          viewer: true
+      - user: user:alice
+        object: folder:subfolder
+        assertions:
+          can_view: true
+      - user: user:alice
+        object: document:doc-in-subfolder
+        assertions:
+          can_view: true
+
+  # ------------------------------------------------------------------
+  # Test 6: Contextual tuples - temporary access simulation
+  # ------------------------------------------------------------------
+  - name: Without contextual tuple bob cannot access subfolder doc
+    check:
+      - user: user:bob
+        object: document:doc-in-subfolder
+        assertions:
+          can_edit: false
+          can_view: false
+
+  - name: Contextual tuple grants temporary editor access
+    check:
+      - user: user:bob
+        object: document:doc-in-subfolder
+        contextual_tuples:
+          - user: user:bob
+            relation: editor
+            object: document:doc-in-subfolder
+        assertions:
+          can_edit: true
+          can_view: true

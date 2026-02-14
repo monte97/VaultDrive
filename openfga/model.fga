@@ -1,0 +1,29 @@
+model
+  schema 1.1
+
+type user
+
+type org
+  relations
+    define admin: [user]
+    define member: [user] or admin
+
+type folder
+  relations
+    define org: [org]
+    define owner: [user]
+    define editor: [user] or owner or admin from org
+    define viewer: [user] or editor or member from org
+    define parent: [folder]
+    define can_edit: editor or can_edit from parent
+    define can_view: viewer or can_view from parent
+
+type document
+  relations
+    define org: [org]
+    define owner: [user]
+    define editor: [user] or owner
+    define viewer: [user] or editor
+    define parent: [folder]
+    define can_edit: editor or can_edit from parent
+    define can_view: viewer or can_view from parent

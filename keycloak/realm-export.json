@@ -1,0 +1,219 @@
+{
+  "realm": "vaultdrive",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "user",
+        "description": "Standard user role",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "admin",
+        "description": "Administrator role",
+        "composite": false,
+        "clientRole": false
+      }
+    ]
+  },
+  "defaultRoles": ["user"],
+  "groups": [
+    {
+      "name": "org-acme",
+      "path": "/org-acme",
+      "attributes": {},
+      "realmRoles": [],
+      "clientRoles": {},
+      "subGroups": []
+    },
+    {
+      "name": "org-beta",
+      "path": "/org-beta",
+      "attributes": {},
+      "realmRoles": [],
+      "clientRoles": {},
+      "subGroups": []
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "groups",
+      "description": "Maps user groups to a JWT claim",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "full.path": "false",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "groups",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    }
+  ],
+  "defaultDefaultClientScopes": ["groups"],
+  "clients": [
+    {
+      "clientId": "vaultdrive-app",
+      "name": "VaultDrive SPA",
+      "description": "Public SPA client for the VaultDrive web application",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "authorizationServicesEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://localhost/*",
+        "http://localhost:3001/*"
+      ],
+      "webOrigins": [
+        "http://localhost",
+        "http://localhost:3001"
+      ],
+      "protocol": "openid-connect",
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost/*##http://localhost:3001/*"
+      },
+      "defaultClientScopes": ["groups"]
+    },
+    {
+      "clientId": "vaultdrive-admin",
+      "name": "VaultDrive Admin Dashboard",
+      "description": "Confidential client for the admin dashboard application",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "authorizationServicesEnabled": false,
+      "fullScopeAllowed": true,
+      "secret": "vaultdrive-admin-secret",
+      "redirectUris": [
+        "http://localhost:3002/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3002"
+      ],
+      "protocol": "openid-connect",
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3002/*"
+      },
+      "defaultClientScopes": ["groups"]
+    },
+    {
+      "clientId": "analytics-service",
+      "name": "Analytics Service",
+      "description": "Machine-to-machine client for the analytics backend service",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": false,
+      "fullScopeAllowed": true,
+      "secret": "analytics-service-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "protocol": "openid-connect",
+      "attributes": {},
+      "defaultClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "id": "u0000000-0000-0000-0000-000000000001",
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@acme.com",
+      "firstName": "Alice",
+      "lastName": "Acme",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "alice123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["user"],
+      "groups": ["org-acme"]
+    },
+    {
+      "id": "u0000000-0000-0000-0000-000000000002",
+      "username": "bob",
+      "enabled": true,
+      "email": "bob@acme.com",
+      "firstName": "Bob",
+      "lastName": "Acme",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "bob123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["user"],
+      "groups": ["org-acme"]
+    },
+    {
+      "id": "u0000000-0000-0000-0000-000000000003",
+      "username": "charlie",
+      "enabled": true,
+      "email": "charlie@beta.com",
+      "firstName": "Charlie",
+      "lastName": "Beta",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "charlie123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["user"],
+      "groups": ["org-beta"]
+    },
+    {
+      "id": "u0000000-0000-0000-0000-000000000004",
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@acme.com",
+      "firstName": "Admin",
+      "lastName": "Acme",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["user", "admin"],
+      "groups": ["org-acme"]
+    }
+  ]
+}
